@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Mahasiswa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i> <span>StudentHub</span>
+        </div>
+        <nav>
+            <a href="#" class="active"><i class="fas fa-home"></i> Beranda</a>
+            <a href="#"><i class="fas fa-calendar-alt"></i> Jadwal Kuliah</a>
+            <a href="#"><i class="fas fa-tasks"></i> Tugas</a>
+            <a href="#"><i class="fas fa-user"></i> Profil</a>
+            <a href="/logout" class="logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+        </nav>
+    </div>
+
+   <main class="main-content">
+        <header>
+            <div class="user-info">
+                <h1>Halo, {{ current_user.username }}! 👋</h1>
+                <p>Semangat kuliahnya hari ini.</p>
+            </div>
+        </header>
+
+        <div class="grid-container">
+            <section class="card">
+                <h3><i class="fas fa-plus-circle"></i> Tambah Jadwal</h3>
+                <form method="POST" class="simple-form">
+                    <input type="text" name="matkul" placeholder="Mata Kuliah" required>
+                    <input type="text" name="dosen" placeholder="Nama Dosen" required>
+                    <div class="form-row">
+                        <select name="hari">
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jum'at</option>
+                            <option value="Sabtu">Sabtu</option>
+                        </select>
+                        <input type="time" name="waktu" required>
+                    </div>
+                    <button type="submit" name="tambah_jadwal" class="btn-primary">Simpan Jadwal</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <h3><i class="fas fa-calendar-day"></i> Jadwal Saya</h3>
+              <ul class="list-items">
+                    {% for j in jadwal %}
+                    <li style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>{{ j.matkul }}</strong><br>
+                            <small style="color: var(--text-muted);">
+                                {{ j.dosen }} | {{ j.hari }} ({{ j.waktu }})
+                            </small>
+                        </div>
+                        <a href="{{ url_for('hapus_jadwal', id=j.id) }}" 
+                        onclick="return confirm('Hapus jadwal ini?')"
+                        style="color: #ef4444; font-size: 1.1rem; transition: 0.3s;">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li style="color: gray;">Belum ada jadwal kuliah.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="card full-width">
+                <h3><i class="fas fa-edit"></i> Daftar Tugas (To-Do List)</h3>
+                <form method="POST" class="todo-input">
+                    <input type="text" name="isi_tugas" placeholder="Ada tugas apa hari ini?" required>
+                    <button type="submit" name="tambah_tugas" class="btn-primary">Tambah</button>
+                </form>
+                
+                <ul class="todo-list">
+                    {% for t in tugas %}
+                    <li>
+                        <input type="checkbox" {% if t.status %}checked{% endif %}> 
+                        {{ t.isi_tugas }}
+                    </li>
+                    {% else %}
+                    <li style="color: gray;">Santai dulu, belum ada tugas!</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
